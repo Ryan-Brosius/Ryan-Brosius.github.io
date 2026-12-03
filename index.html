@@ -1,157 +1,104 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" type="text/css" href="css/style.css">
-    <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
-    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="scripts/index.js"></script>
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <title>Portfolio - Ryan Brosius</title>
+    <title>Ryan Brosius</title>
+    <meta name="description" content="Ryan Brosius — game programmer. Games, engines, graphics and the occasional blog post.">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/site.css">
 </head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- "boil" filters: same wobble, different random seed. CSS cycles through them. -->
+  <filter id="boil-0"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="boil-1"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="17"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="boil-2"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="42"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
+<div class="wrap">
+    <header class="site-header">
+        <a class="name" href="index.html">Ryan Brosius</a>
+        <svg class="squiggle" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 Q 11 1 20 7 T 38 7 T 56 7 T 74 7 T 92 7 T 110 7 T 128 7 T 146 7 T 164 7 T 182 7 T 200 7 T 218 7 T 236 7 T 254 7 T 272 7 T 290 7 T 298 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+        <p class="tagline">game programmer &middot; engines, graphics &amp; game jams</p>
+        <div class="socials">
+            <a href="https://github.com/Ryan-Brosius" target="_blank" rel="noopener" title="GitHub"><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="GitHub"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+            <a href="https://www.linkedin.com/in/ryanbrosius/" target="_blank" rel="noopener" title="LinkedIn"><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="LinkedIn"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12" rx=".5"/><circle cx="4" cy="4" r="2"/></svg></a>
+            <a href="https://tacocat122.itch.io/" target="_blank" rel="noopener" title="itch.io"><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="itch.io"><path d="M3.5 4h17l1.5 4.5a2.3 2.3 0 0 1-4.3 1.1 2.3 2.3 0 0 1-4.2 0 2.3 2.3 0 0 1-4 0 2.3 2.3 0 0 1-4.2 0A2.3 2.3 0 0 1 2 8.5z"/><path d="M3.5 11v7.5c0 1 .7 1.5 1.5 1.5h14c.8 0 1.5-.5 1.5-1.5V11"/><path d="M9.5 13.5v3M8 15h3"/><circle cx="15" cy="15" r=".5"/></svg></a>
+            <a href="resume.html" title="Resume"><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Resume"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg></a>
+        </div>
+        <nav class="nav">
+            <a href="index.html" class="active"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9.5 22v-8h5v8"/></svg>home</a>
+            <a href="projects.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l3 6.1 6.7 1-4.9 4.7 1.2 6.7-6-3.2-6 3.2 1.2-6.7-4.9-4.7 6.7-1z"/></svg>projects</a>
+            <a href="blog/index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>blog</a>
+            <a href="resume.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>resume</a>
+        </nav>
+    </header>
 
-<body style="height:100vh;" class="scroller">
-    <div id="header"></div>
+    <section class="intro">
+        <p class="hello">Hi! I'm Ryan, and I like making <span class="hl">games</span> and the <span class="hl">tools</span> underneath them.</p>
+        <ul class="now">
+            <li>
+                <span class="now-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.5 4.5v1.3a3.2 3.2 0 0 1-5.8 1.9L15 14H9l-1.2 1.7A3.2 3.2 0 0 1 2 13.8v-1.3A4.5 4.5 0 0 1 6.5 8z"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="15.8" cy="11" r=".4"/><circle cx="17.8" cy="12.8" r=".4"/></svg></span>
+                <div>
+                    <strong><a href="https://beetlebox-studios.github.io/" target="_blank" rel="noopener">BeetleBox Games</a></strong>
+                    <span>Currently working on <em>Katami</em>.</span>
+                </div>
+            </li>
+            <li>
+                <span class="now-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><path d="M12 12l6-6.5"/><circle cx="15.5" cy="15" r=".6"/><circle cx="8" cy="9" r=".6"/></svg></span>
+                <div>
+                    <strong>RTX</strong> &middot; Performance C++ Engineer
+                    <span>Making radar simulation software run fast.</span>
+                </div>
+            </li>
+        </ul>
+        <p>I studied Computer Science at Drexel with a focus on game development and graphics, and I still join game jams any chance I get.
+        Away from the keyboard I play guitar (lots of rock &amp; J-rock), run D&amp;D campaigns as a DM, go hiking when the weather's nice, and hang out with my cat Leona.</p>
+    </section>
 
-    <section id="body" style="display:block; min-height:100vh; height: auto">
-        <div class="container" style="margin-top: 50px;">
-            <div class="row" id="contact-icon">
-                <div class="container">
-                    <div class="myNameIs">
-                        <h6>Hey there, my name is</h6>
-                        <h1>Ryan Brosius!</h1>
-                        <h3>CS Undergraduate - Concentration in Game Design/Development & Graphics</h3>
-                    </div>
-                    <p class="text-left">
-                        <br>
-                        Welcome to my portfolio website! I'm am currently a Computer Science student at Drexel University, pursuing a Bachelor of Science degree with a 
-                        concentration in Game Design & Development and Graphics & Interaction. I enjoy creating games and graphical engines in my free time, and one 
-                        day I hope to become a game developer to share my whacky ideas with the world!
-                        <br><br>
-                        As I mentioned above, my main drive is game development. I also have been enjoying learning the inner workings of game engines / graphical
-                        engines as of recent. I have also dabbled in artifical intelligence, concurrent programming, systems engineering and more!
-                        <br><br>
-                        When I'm not programming or gaming, I love to play guitar. I'm really in love with Rock/J-Rock and love to jam out! I also lead adventures
-                        as a Dungeon Master in Dungeons & Dragons and love to host weekly games when I have the chance! When the weather is nice outside I enjoy
-                        going out for hikes and enjoying the scenery.
-                        <br><br>
-                        Take a look around my portfolio to see my projects, skills, and resume. Thanks for stopping by!
-                        <br><br>
-                </div>
-                <br>
-                <div style="" class="container">
-                    <div class="row w-100 center info-containers" style="padding-top: 12px">
-                        <div class="col-lg-4 col-md-6">
-                            <div class="icon">
-                                <a href="https://www.linkedin.com/in/ryanbrosius/" target="_blank">
-                                    <i class="ion-social-linkedin-outline"></i>
-                                </a>
-                            </div>
-                            <h4 class="title">
-                                <a href="https://www.linkedin.com/in/ryanbrosius/" target="_blank">LinkedIn</a>
-                            </h4>
-                            <p class="description">Connect with me on LinkedIn
-                        </div>
-                        <div class="col-lg-4 col-md-6">
-                            <div class="icon">
-                                <a href="https://github.com/Ryan-Brosius" target="_blank">
-                                    <i class="ion-social-github-outline"></i>
-                                </a>
-                            </div>
-                            <h4 class="title">
-                                <a href="https://github.com/Ryan-Brosius" target="_blank">Github</a>
-                            </h4>
-                            <p class="description">View my Github
-                        </div>
-                        <div class="col-lg-4 col-md-6">
-                            <div class="icon">
-                                <a href="resume.html" target="_blank">
-                                    <i class="ion-ios-paper-outline"></i>
-                                </a>
-                            </div>
-                            <h4 class="title">
-                                <a href="resume.html" target="_blank">Resume</a>
-                            </h4>
-                            <p class="description">View my resume
-                        </div>
-                    </div>
-                    <br>
-                    <br>
-                    <div class="row w-100 info-containers" style="padding-top: 12px">
-                        <div class="col-lg-4 col-md-6 box" data-wow-duration="0.8s">
-                            <div class="icon">
-                                <i class="ion-social-python"></i>
-                            </div>
-                            <h4 class="title">Programming Languages</h4>
-                            <div id="skills" style="display:block;">
-                                <div class="container">
-                                    <ul style="color:#eee; padding-left: 60px">
-                                        <li>C++ </li>
-                                        <li>GLSL/HLSL </li>
-                                        <li>C# </li>
-                                        <li>Python </li>
-                                        <li>Java </li>
-                                        <li>Javascript </li>
-                                        <li>SQL </li>
-                                        <li>Bash </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-4 col-md-6 box" data-wow-duration="0.9s">
-                            <div class="icon">
-                                <i class="ion-code"></i>
-                            </div>
-                            <h4 class="title">Technical Concepts</h4>
-                            <div id="skills" style="display:block;">
-                                <div class="container">
-                                    <ul style="color:#eee; padding-left: 60px">
-                                        <li>Game Design/Development </li>
-                                        <li>Game Engine Programming </li>
-                                        <li>Software Engineering </li>
-                                        <li>Data Structures/Algorithms </li>
-                                        <li>Object-Oriented Programming </li>
-                                        <li>Pipeline Testing </li>
-                                        <li>Artificial Intelligence </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-4 col-md-6 box" data-wow-duration="1.0s">
-                            <div class="icon">
-                                <i class="ion-social-tux"></i>
-                            </div>
-                            <h4 class="title">Tools & API's</h4>
-                            <div id="skills" style="display:block;">
-                                <div class="container">
-                                    <ul style="color:#eee; padding-left: 60px">
-                                        <li>Unity Game Engine </li>
-                                        <li>Unreal Engine 5 </li>
-                                        <li>WPF </li>
-                                        <li>OpenGL </li>
-                                        <li>SLD2 </li>
-                                        <li>Git/Bitbucket </li>
-                                        <li>MS Visual Studio </li>
-                                        <li>Jenkins </li>
-                                        <li>Cameo Systems Modeler </li>
-                                        <li>Redhat Linux </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <section>
+        <h2 class="section-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l3 6.1 6.7 1-4.9 4.7 1.2 6.7-6-3.2-6 3.2 1.2-6.7-4.9-4.7 6.7-1z"/></svg> Recent work <a class="more" href="projects.html">all projects <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></h2>
+        <div class="grid">
+            <a class="card" href="project-sumo-square.html">
+                <img src="img/SumoSquare/cover.jpg" alt="" loading="lazy">
+                <span class="card-title">Sumo Square</span>
+            </a>
+            <a class="card" href="project-witching-hour.html">
+                <img src="img/WitchingHour/cover.png" alt="" loading="lazy">
+                <span class="card-title">Witching Hour</span>
+            </a>
+            <a class="card" href="project-deck-of-damocles.html">
+                <img src="img/DeckOfDamocles/cover.png" alt="" loading="lazy">
+                <span class="card-title">Deck of Damocles</span>
+            </a>
+            <a class="card" href="project-coin-laundromat.html">
+                <img src="img/CoinGame.png" alt="" loading="lazy">
+                <span class="card-title">Coin Laundromat</span>
+            </a>
         </div>
     </section>
 
-    <script>
-        
-    </script>
+    <section>
+        <h2 class="section-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Writing <a class="more" href="blog/index.html">all posts <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></h2>
+        <div class="posts">
+            <!-- newest first; copy a block to add a post -->
+            <a class="post-link" href="blog/katami-lighting.html">
+                <time datetime="2026-12-03">Dec 3, 2026</time>
+                <h3>Painting light in Katami</h3>
+                <p>How the warm light and leafy shadows in <em>Katami</em> work: a low-res light mask, an Overlay blend copied from Aseprite, and a free outline.</p>
+            </a>
+        </div>
+    </section>
 
+    <footer class="site-footer">
+        <svg class="squiggle" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 Q 11 1 20 7 T 38 7 T 56 7 T 74 7 T 92 7 T 110 7 T 128 7 T 146 7 T 164 7 T 182 7 T 200 7 T 218 7 T 236 7 T 254 7 T 272 7 T 290 7 T 298 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+        <p><span class="lemon boil"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 14.5C3 10.5 6 6 10.5 4.8c3.8-1 7.3.3 8.7 2.6 1.4.2 1.9 1.5 1 2.4.9 3.8-2 7.9-6.6 9.2-4.2 1.2-8.1-.3-9.1-4.5z"/><path d="M19.2 7.4c.4-1.8 1.6-3 3.2-3.4M9 12.5c1.5-2 4-3 6.5-2.6"/></svg></span></p>
+        <p>thanks for stopping by!</p>
+        <p>hand-made with plain HTML &amp; CSS &middot; <a href="https://github.com/Ryan-Brosius/Ryan-Brosius.github.io" target="_blank" rel="noopener">source</a></p>
+    </footer>
+</div>
 </body>
 </html>
