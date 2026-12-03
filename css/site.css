@@ -457,3 +457,7 @@ pre .n { color: #f29a85; }                     /* number */
   .archive .d { flex-basis: 100%; padding-left: calc(3.2em + 12px); }
 }
 
+
+/* small site-wide visit count in the footer (js/visits.js) */
+.site-footer .visit-count { font-size: 0.85rem; font-weight: 700; }
+.site-footer .visit-count .icon { color: var(--teal); }
