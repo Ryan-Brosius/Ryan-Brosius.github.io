@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How Katami knows you folded the right shape — Ryan Brosius</title>
+    <meta name="description" content="How the shape check in Katami grades your overlap score and decides if you folded the right shape.">
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- "boil" filters: same wobble, different random seed. CSS cycles through them. -->
+  <filter id="boil-0"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="boil-1"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="17"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="boil-2"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="42"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
+<div class="wrap">
+    <header class="site-header small">
+        <a class="name" href="../index.html">Ryan Brosius</a>
+        <svg class="squiggle" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 Q 11 1 20 7 T 38 7 T 56 7 T 74 7 T 92 7 T 110 7 T 128 7 T 146 7 T 164 7 T 182 7 T 200 7 T 218 7 T 236 7 T 254 7 T 272 7 T 290 7 T 298 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+        <div class="socials">
+            <a href="https://github.com/Ryan-Brosius" target="_blank" rel="noopener" title="GitHub"><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="GitHub"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+            <a href="https://www.linkedin.com/in/ryanbrosius/" target="_blank" rel="noopener" title="LinkedIn"><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="LinkedIn"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12" rx=".5"/><circle cx="4" cy="4" r="2"/></svg></a>
+            <a href="https://tacocat122.itch.io/" target="_blank" rel="noopener" title="itch.io"><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="itch.io"><path d="M3.5 4h17l1.5 4.5a2.3 2.3 0 0 1-4.3 1.1 2.3 2.3 0 0 1-4.2 0 2.3 2.3 0 0 1-4 0 2.3 2.3 0 0 1-4.2 0A2.3 2.3 0 0 1 2 8.5z"/><path d="M3.5 11v7.5c0 1 .7 1.5 1.5 1.5h14c.8 0 1.5-.5 1.5-1.5V11"/><path d="M9.5 13.5v3M8 15h3"/><circle cx="15" cy="15" r=".5"/></svg></a>
+            <a href="../resume.html" title="Resume"><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Resume"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg></a>
+        </div>
+        <nav class="nav">
+            <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9.5 22v-8h5v8"/></svg>home</a>
+            <a href="../projects.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l3 6.1 6.7 1-4.9 4.7 1.2 6.7-6-3.2-6 3.2 1.2-6.7-4.9-4.7 6.7-1z"/></svg>projects</a>
+            <a href="/webgames/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="12" rx="4"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="12" r="1"/><circle cx="18" cy="14.5" r="1"/></svg>Web Games</a>
+            <a href="../blog/index.html" class="active"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>blog</a>
+            <a href="../resume.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>resume</a>
+        </nav>
+    </header>
+
+    <article>
+        <a class="back" href="index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> all posts</a>
+        <div class="page-title">
+            <h1>How <em>Katami</em> knows you folded the right shape</h1>
+            <p class="sub"><time datetime="2026-12-30">Dec 30, 2026</time></p>
+        </div>
+        <div class="prose">
+            <p><a href="https://store.steampowered.com/app/3828230/KATAMI_A_Paper_Story/" target="_blank" rel="noopener"><em>Katami</em></a> is a puzzle game I'm working on with <a href="https://beetlebox-studios.github.io/" target="_blank" rel="noopener">BeetleBox Games</a>. You fold and cut paper to make a shape, then drop it onto an outline to solve the level.
+            You can <a href="https://store.steampowered.com/app/3828230/KATAMI_A_Paper_Story/" target="_blank" rel="noopener">wishlist it on Steam</a>.</p>
+            <p>This post is about the code that checks if your shape is correct. Nobody folds perfectly, so your paper is always going to be a little bit off.
+            The check has to let that slide without passing a shape that's just wrong. It took a few versions to get there.</p>
+
+            <figure>
+                <video src="../img/Katami/house-solved.mp4" poster="../img/Katami/house-solved.jpg" style="width:100%;border-radius:var(--radius)" autoplay muted loop playsinline controls></video>
+                <figcaption>A house that's a little off, but still counts</figcaption>
+            </figure>
+
+            <h2>Grading the overlap</h2>
+            <p>The first version graded you on how much your paper overlapped with the goal. This is called intersection over union (IoU). You take the area that both
+            shapes share and divide it by the total area they cover together. A perfect match gives you a 1, and no overlap gives you a 0.</p>
+
+<pre><code>float intersection = IntersectionArea(a, b);
+float union = areaA + areaB - intersection;
+return union > 0f ? Mathf.Clamp01(intersection / union) : 0f;</code></pre>
+
+            <p>If you scored 85% or higher you passed, and I later bumped that up to 90%. I also added a small search that nudges your paper around to find the spot
+            where it overlaps the most, so you don't lose points for dropping it slightly off center. We still use that search today.</p>
+            <p>The issue is that a score doesn't tell you where the paper is wrong. Both of these overlap the goal by 92%:</p>
+
+            <div class="row media-container">
+                <div class="col-md-6">
+                    <img src="../img/Katami/check-overlap-close.jpg" alt="Every edge is slightly off, this should pass" loading="lazy">
+                    <p>Every edge is slightly off, this should pass</p>
+                </div>
+                <div class="col-md-6">
+                    <img src="../img/Katami/check-overlap-corner.jpg" alt="Missing a whole corner, this should not" loading="lazy">
+                    <p>Missing a whole corner, this should not</p>
+                </div>
+            </div>
+
+            <h2>Checking the outline</h2>
+            <p>Next I tried looking at the outline instead of the area. Every goal gets an invisible band around its outline, and your paper's outline has to stay inside of it.
+            At first I only checked the corners of the paper, but that meant you could turn in half of a square and pass, since all three of its corners are sitting right on the goal.</p>
+
+            <div class="row media-container">
+                <div class="col-md-6">
+                    <img src="../img/Katami/check-corners-only.jpg" alt="Only checking the corners, so half a square passes" loading="lazy">
+                    <p>Only checking the corners, so half a square passes</p>
+                </div>
+                <div class="col-md-6">
+                    <img src="../img/Katami/check-along-edges.jpg" alt="Checking along the edges too, so it fails" loading="lazy">
+                    <p>Checking along the edges too, so it fails</p>
+                </div>
+            </div>
+
+            <p>The fix was to also check points along each edge:</p>
+
+<pre><code><span class="c">// Sample along each edge, never stepping further than the radius</span>
+int samples = Mathf.CeilToInt(edgeLen / maxStep);
+for (int s = 1; s &lt; samples; s++)
+{
+    Vector2 p = Vector2.Lerp(a, b, (float)s / samples);
+    if (MinDistanceToPolygonEdge(p, target) > passRadius)
+        return false;
+}</code></pre>
+
+            <h2>Checking it both ways</h2>
+            <p>This still had a problem. Say the goal has a thin slot in it and you never cut it out. All of your paper's outline is still close to the goal's outline,
+            so you would pass. To fix this we also check it the other way around, where the goal's outline has to be close to your paper. Holes are checked the same way.</p>
+            <p>One of my teammates also added the 90% overlap back in as an extra check. The outline check finds one spot that's wrong,
+            and the overlap check notices when the whole thing is a bit off.</p>
+
+<pre><code>return ArePointsValid(boundary, goal.boundary, r)
+    && ArePointsValid(goal.boundary, boundary, r)
+    && (holes == null || AreHolesValid(holes, goal.holes, r))
+    && AreaMatchRatio(boundary, holes, goal) >= managerSettings.MinMatchRatio;</code></pre>
+
+            <h2>Being nicer to thin shapes</h2>
+            <p>After this the game was a bit too strict, mostly on thin and pointy shapes. If you make every edge of a 4x4 square 0.1 units too short, you still cover 90% of the goal.
+            If you do the same thing on a 4x1 strip, you only cover 76%.</p>
+            <p>Now the overlap you need depends on the shape of the goal. We work out about how much area you would lose if every edge was slightly off, and lower the
+            requirement to match. It never goes below 80%.</p>
+
+<pre><code>float forgiving = 1f - edgeLength * EdgeForgiveness / area;
+return Mathf.Min(ratio, Mathf.Max(forgiving, LowestMatchRatio));</code></pre>
+
+            <p>Sharp corners also get some extra room, since a tiny mistake in a fold moves a pointy tip a lot further than it moves a square corner.
+            Here is the same heart before and after we made the check more forgiving:</p>
+
+            <figure>
+                <video src="../img/Katami/heart-before-after.mp4" poster="../img/Katami/heart-before-after.jpg" style="width:100%;border-radius:var(--radius)" autoplay muted loop playsinline controls></video>
+                <figcaption>The same folds and cuts, before and after</figcaption>
+            </figure>
+
+            <h2>The crooked house</h2>
+            <p>Then we ran into this house. The door is clearly crooked, but it overlapped the goal by 95% and all of its edges were close enough, so the game let it pass.</p>
+
+            <figure>
+                <video src="../img/Katami/house-refused.mp4" poster="../img/Katami/house-refused.jpg" style="width:100%;border-radius:var(--radius)" autoplay muted loop playsinline controls></video>
+                <figcaption>The crooked house, which doesn't pass anymore</figcaption>
+            </figure>
+
+            <p>Making everything stricter would also fail normal folds that are a little off. The difference is that one fold that's a bit off still leaves
+            a straight edge, it's just shifted or tilted. A zigzag only happens when a few folds didn't line up with each other.</p>
+            <p>So for every straight side of the goal, the game fits the best straight line through your paper's edge and measures how far the edge strays from it.
+            In the pictures below, the dashed line is that straight line and the red is where the paper strays from it.</p>
+
+            <div class="row media-container">
+                <div class="col-md-6">
+                    <img src="../img/Katami/check-door-zigzag.jpg" alt="Crooked door: the sides zigzag around the line, so it fails" loading="lazy">
+                    <p>Crooked door: the sides zigzag around the line, so it fails</p>
+                </div>
+                <div class="col-md-6">
+                    <img src="../img/Katami/check-door-lean.jpg" alt="Leaning door: the sides stay on the line, so it passes" loading="lazy">
+                    <p>Leaning door: the sides stay on the line, so it passes</p>
+                </div>
+            </div>
+
+            <p>If the edge strays by more than about 10% of the side's length, the shape doesn't pass. The line is fit to your paper and not to the goal,
+            which is why a door that leans a little is still fine.</p>
+        </div>
+    </article>
+
+    <footer class="site-footer">
+        <svg class="squiggle" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 Q 11 1 20 7 T 38 7 T 56 7 T 74 7 T 92 7 T 110 7 T 128 7 T 146 7 T 164 7 T 182 7 T 200 7 T 218 7 T 236 7 T 254 7 T 272 7 T 290 7 T 298 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+        <p><span class="lemon boil"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 14.5C3 10.5 6 6 10.5 4.8c3.8-1 7.3.3 8.7 2.6 1.4.2 1.9 1.5 1 2.4.9 3.8-2 7.9-6.6 9.2-4.2 1.2-8.1-.3-9.1-4.5z"/><path d="M19.2 7.4c.4-1.8 1.6-3 3.2-3.4M9 12.5c1.5-2 4-3 6.5-2.6"/></svg></span></p>
+        <p>thanks for stopping by!</p>
+        <p class="visit-count"><svg class="icon boil" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> <span id="site-visits">counting visits…</span></p>
+        <p>hand-made with plain HTML &amp; CSS &middot; <a href="https://github.com/Ryan-Brosius/Ryan-Brosius.github.io" target="_blank" rel="noopener">source</a></p>
+    </footer>
+</div>
+<script src="https://ryanbrosius.com/webgames/site-config.js"></script>
+<script src="../js/visits.js"></script>
+</body>
+</html>

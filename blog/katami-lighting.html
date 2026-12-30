@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painting light in Katami — Ryan Brosius</title>
-    <meta name="description" content="How the stylised light and shadow in Katami work: a URP renderer feature that composites a low-res light mask with art-program blend modes.">
+    <meta name="description" content="How I made the warm light and leafy shadows in Katami.">
     <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,38 +44,37 @@
             <p class="sub"><time datetime="2026-12-03">Dec 3, 2026</time></p>
         </div>
         <div class="prose">
-            <p><em>Katami</em> is the puzzle game I'm working on at <a href="https://beetlebox-studios.github.io/" target="_blank" rel="noopener">BeetleBox Games</a>.
-            It's all about folding and cutting paper, and the whole game sits on a crafting desk: a green cutting mat, pencils, scissors,
-            scraps of coloured paper. The art looked great, but the scene was flat. The reference art had warm light falling across the desk,
-            broken up by soft, leafy shadows. This post is about how I got the game to look like that.</p>
+            <p><a href="https://store.steampowered.com/app/3828230/KATAMI_A_Paper_Story/" target="_blank" rel="noopener"><em>Katami</em></a> is a puzzle game I'm working on with <a href="https://beetlebox-studios.github.io/" target="_blank" rel="noopener">BeetleBox Games</a> that's all about folding and cutting paper.
+            You can <a href="https://store.steampowered.com/app/3828230/KATAMI_A_Paper_Story/" target="_blank" rel="noopener">wishlist it on Steam</a>.</p>
+            <p>The whole game takes place on a crafting desk with a green cutting mat, pencils, scissors, and scraps of colored paper. The art already looked great, but the scene
+            felt pretty flat. Our reference art had this warm light coming across the desk with soft, leafy shadows, and I wanted to get the game to look like that.</p>
 
             <div class="row media-container">
                 <div class="col-md-6">
-                    <img src="../img/Katami/unlit.jpg" alt="" loading="lazy">
-                    <p>lighting off</p>
+                    <img src="../img/Katami/unlit.jpg" alt="Lighting off" loading="lazy">
+                    <p>Lighting off</p>
                 </div>
                 <div class="col-md-6">
-                    <img src="../img/Katami/lit.jpg" alt="" loading="lazy">
-                    <p>lighting on</p>
+                    <img src="../img/Katami/lit.jpg" alt="Lighting on" loading="lazy">
+                    <p>Lighting on</p>
                 </div>
             </div>
 
-            <h2>The idea: paint the light, don't simulate it</h2>
-            <p>I didn't want real light sources bouncing around. I wanted the light to behave like a layer an artist paints over the scene,
-            because that's how the reference art was made. So the system is three steps:</p>
+            <h2>Painting the light</h2>
+            <p>I didn't use real light sources for this. The reference was made by painting light on top of the scene as its own layer, so I wanted the game to work the same way.
+            There are three steps to it:</p>
             <ol>
-                <li><strong>Shapes.</strong> Designers place invisible sprites that say "light goes here" or "shadow goes here".</li>
-                <li><strong>Mask.</strong> Every frame, those shapes get drawn into a small offscreen texture.</li>
-                <li><strong>Composite.</strong> One full-screen pass reads that mask and tints the finished frame with light, shadow and an outline.</li>
+                <li>We place invisible sprites in the scene that mark where there should be light or shadow</li>
+                <li>Every frame, those shapes get drawn into a small offscreen texture called the mask</li>
+                <li>One full-screen pass reads the mask and adds the light, shadow, and outline on top of the finished frame</li>
             </ol>
-            <p>It's all one URP <code>ScriptableRendererFeature</code> (<code>PaperLightingFeature</code>) on the 2D renderer.</p>
+            <p>All of this is done in one URP <code>ScriptableRendererFeature</code> called <code>PaperLightingFeature</code>, which runs on the 2D renderer.</p>
 
-            <h2>Step 1: light and shadow shapes</h2>
-            <p>A light shape is just a <code>SpriteRenderer</code> with a <code>PaperLightShape</code> component. The trick is the shader:
-            its only pass uses a custom <code>LightMode</code> tag, so the normal 2D renderer never draws it. It's invisible in the scene,
-            and only my render pass picks it up.</p>
-            <p>The colour of the sprite encodes what it is: <strong>red</strong> means light, <strong>green</strong> means shadow,
-            and alpha is the strength. Overlapping shapes use <code>BlendOp Max</code>, so two lights don't add up into a blown-out hot spot.</p>
+            <h2>Light and shadow shapes</h2>
+            <p>A light shape is a normal <code>SpriteRenderer</code> with a <code>PaperLightShape</code> component on it. Its shader only has one pass, and that pass uses a custom
+            <code>LightMode</code> tag. The 2D renderer doesn't know about that tag so it never draws the sprite, but my render pass can still find it.</p>
+            <p>The color of the sprite says what it does. Red is light, green is shadow, and the alpha is how strong it is. I used <code>BlendOp Max</code> for shapes that overlap,
+            so two lights on top of each other don't get super bright.</p>
 
 <pre><code>Pass
 {
@@ -89,15 +88,15 @@
     ...
 }</code></pre>
 
-            <p>The shapes also move a little. In the vertex shader every corner drifts on its own phase, based on where it is in the world,
-            so the shadows gently breathe like leaves in a breeze without anyone animating them:</p>
+            <p>The shapes also sway a little bit. Each corner gets moved in the vertex shader based on where it is in the world, so it looks like
+            leaves moving in the wind and nobody has to animate it.</p>
 
 <pre><code>float phase = _Time.y * _PaperLightSway.y + dot(positionWS.xy, float2(1.0, 0.7)) * _PaperLightSway.z;
 positionWS.xy += float2(sin(phase), cos(phase * 0.8)) * _PaperLightSway.x;</code></pre>
 
-            <h2>Step 2: the mask</h2>
-            <p>The render pass collects everything tagged <code>PaperLightShape</code> into a renderer list and draws it into a texture
-            using Unity 6's RenderGraph API. The texture is drawn at a fraction of the screen size, which keeps it cheap.</p>
+            <h2>The mask</h2>
+            <p>The render pass finds everything tagged with <code>PaperLightShape</code> and draws it into a texture using the RenderGraph API in Unity 6.
+            The texture is a lot smaller than the screen, which keeps it cheap to draw.</p>
 
 <pre><code>int pixelSize = Mathf.Max(1, settings.MaskPixelSize);
 TextureDesc maskDesc = new TextureDesc(
@@ -111,19 +110,17 @@ TextureDesc maskDesc = new TextureDesc(
     clearColor = Color.clear,
 };</code></pre>
 
-            <p>This is what the mask looks like for the desk above. White is light, black is shadow:</p>
+            <p>This is what the mask looks like for the desk from earlier. White is light and black is shadow.</p>
             <figure>
-                <img src="../img/Katami/debug-mask.jpg" alt="" loading="lazy">
-                <figcaption>The mask debug view.</figcaption>
+                <img src="../img/Katami/debug-mask.jpg" alt="The mask debug view" loading="lazy">
+                <figcaption>The mask debug view</figcaption>
             </figure>
 
-            <h2>Step 3: compositing like an art program</h2>
-            <p>This is where most of the iteration happened. My first version had parameters like <em>edge threshold</em>,
-            <em>rim strength</em> and <em>edge burn</em>. It worked, but none of those numbers meant anything to an artist,
-            and matching the reference meant guessing.</p>
-            <p>The fix was to stop inventing my own math and copy what the reference was actually made with: an <strong>Overlay</strong> layer,
-            the same blend mode as in Aseprite or Photoshop. Now an artist can pick the light colour and opacity in the inspector,
-            and it matches the reference they painted.</p>
+            <h2>Adding it to the scene</h2>
+            <p>My first version had settings like edge threshold, rim strength, and edge burn. None of those really mean anything to an artist,
+            so matching the reference was mostly guessing.</p>
+            <p>Now it works the same way the reference was made, which was with an Overlay layer. It's the same blend mode you'd find in Aseprite or Photoshop.
+            Our artists can pick a light color and opacity in the inspector and it matches what they painted.</p>
 
 <pre><code><span class="c">// Same as the Overlay layer mode in Aseprite / Photoshop: multiply the darks, screen the lights</span>
 half3 Overlay(half3 base, half3 blend)
@@ -133,10 +130,9 @@ half3 Overlay(half3 base, half3 blend)
     return lerp(multiply, screen, step(0.5, base));
 }</code></pre>
 
-            <p>One gotcha: the project renders in Linear colour space, but art programs blend in sRGB. If you overlay in linear,
-            the colours come out noticeably different from the reference. So the shader converts to sRGB, blends, and converts back.
-            The colours are also sent to the shader as raw <code>Vector4</code>s instead of <code>Color</code>s,
-            so Unity doesn't helpfully convert them to linear first.</p>
+            <p>One problem here was color space. Our project renders in linear, but art programs blend in sRGB, so the colors came out noticeably different from the reference.
+            To fix it, the shader converts to sRGB, does the blend, and then converts back. I also send the colors to the shader as a <code>Vector4</code>
+            instead of a <code>Color</code>, because otherwise Unity converts them to linear for you.</p>
 
 <pre><code>half3 base = saturate(scene.rgb);
 if (isLinear)
@@ -146,10 +142,8 @@ blended = lerp(blended, Overlay(blended, _OutlineColor.rgb), outline * _OutlineC
 color = isLinear ? SRGBToLinear(blended) : blended;</code></pre>
 
             <h3>Soft edges</h3>
-            <p>Hard-edged light looks like a stencil. Before compositing, the mask is blurred with 24 taps laid out on a
-            golden-angle spiral, weighted like a gaussian. The spiral spreads the samples evenly without needing a separate
-            horizontal and vertical pass. The blur radius is authored in pixels at 1080p and scaled to the real resolution,
-            so it covers the same part of the screen on any monitor.</p>
+            <p>With hard edges the light looked like a stencil, so the mask gets blurred before it's used. The blur takes 24 samples in a golden-angle spiral, which spreads them out evenly
+            without needing a separate horizontal and vertical pass. The blur size is set in pixels at 1080p and then scaled, so it looks the same on any monitor.</p>
 
 <pre><code>for (int i = 1; i &lt; BLUR_TAPS; i++)
 {
@@ -163,28 +157,26 @@ color = isLinear ? SRGBToLinear(blended) : blended;</code></pre>
 }</code></pre>
 
             <h3>The warm outline</h3>
-            <p>The reference had a thin, warm orange rim where the light meets the shadow, like light glowing through the edge of a leaf.
-            I got that almost for free from the blur: after blurring, the edge between light and dark is a smooth ramp from 1 to 0,
-            so the outline is just "how close is this pixel to 0.5?"</p>
+            <p>The reference also had a thin orange outline where the light meets the shadow, kind of like light glowing through the edge of a leaf.
+            This comes from the blur. The edge of the light is already a smooth fade from 1 to 0, so to get the outline
+            I just check how close each pixel is to 0.5.</p>
 
 <pre><code><span class="c">// Outline band sits in the middle of the blurred light-to-dark transition</span>
 half outline = smoothstep(0, 1, saturate(1 - abs(lightAmount - 0.5) * 2 / outlineWidth));</code></pre>
 
             <figure>
-                <img src="../img/Katami/debug-outline.jpg" alt="" loading="lazy">
-                <figcaption>The outline debug view: just the band where light turns into shadow.</figcaption>
+                <img src="../img/Katami/debug-outline.jpg" alt="The outline debug view, which only shows where light turns into shadow" loading="lazy">
+                <figcaption>The outline debug view, which only shows where light turns into shadow</figcaption>
             </figure>
 
-            <h2>Shadows from the paper itself</h2>
-            <p>Scenery shadows are only half of it. The paper pieces you fold and cut cast drop shadows too, and they needed to
-            play nicely with the light: a shadow should block light, and still darken the desk where there's no light at all.</p>
-            <p>So the mask has a third channel. The paper's shadow shader and the sprite <code>DropShadow</code> no longer draw
-            any colour into the scene. They write into the <strong>blue</strong> channel of the mask, and the composite colours every
-            shadow the same way from one settings asset.</p>
-            <p>That created a new problem: a piece was getting darkened by its own shadow. The fix is that the paper shader has
-            its own <code>PaperLightShape</code> pass that clears blue wherever the paper is drawn. Because the mask is drawn in
-            the same sorted order as the scene, a shadow only shows on things <em>below</em> the piece that cast it.
-            Sprites get the same treatment through a hidden "occluder" copy of themselves.</p>
+            <h2>Shadows from the paper</h2>
+            <p>The paper you fold and cut also has drop shadows, and those needed to work with the lighting too. They should block the light, but they should still make the desk
+            darker in spots where there isn't any light.</p>
+            <p>To do this I gave the mask a third channel. The paper shadows and the <code>DropShadow</code> sprites don't draw into the scene anymore. They write to the blue
+            channel of the mask, and then every shadow gets colored the same way from one settings asset.</p>
+            <p>One problem with this was that the paper got darkened by its own shadow. To fix it, the paper shader has its own <code>PaperLightShape</code> pass that clears
+            the blue channel wherever the paper is. The mask gets drawn in the same order as the scene, so a shadow only shows up on things below the paper that made it.
+            Sprites do the same thing using a hidden copy of themselves.</p>
 
 <pre><code><span class="c">// Paper Lighting mask: the paper covers the object shadows (blue) drawn under it,</span>
 <span class="c">// so a piece isn't darkened by its own drop shadow or by shadows of pieces below.</span>
@@ -197,15 +189,6 @@ Pass
     ColorMask B
     ...
 }</code></pre>
-
-            <h2>Making it easy to tweak</h2>
-            <p>Every value lives in one settings asset and updates live, so artists can tune the light while the game is running.
-            There are menu items to drop new light and shadow shapes into a scene, and debug views that show the mask,
-            light, shadow and outline on their own, like the ones in this post.</p>
-
-            <h2>What's next</h2>
-            <p>The lighting is in the game scene now. Next up is tuning it across more of the game and making sure it holds up
-            in the web build.</p>
         </div>
     </article>
 

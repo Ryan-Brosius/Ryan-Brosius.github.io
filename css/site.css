@@ -192,6 +192,43 @@ section { margin-bottom: 48px; }
 
 .hl { background: linear-gradient(transparent 60%, rgba(242, 193, 78, 0.65) 60%); padding: 0 2px; }
 
+/* ---------- current work (home page) ---------- */
+/* one wide picture, as wide as two project cards */
+.current { position: relative; display: block; aspect-ratio: 3 / 1; overflow: hidden; background: var(--paper-3); }
+.current-art { width: 100%; height: 100%; object-fit: cover; object-position: left; transition: transform 0.3s; }
+.current:hover .current-art, .current:focus-visible .current-art { transform: scale(1.03); }
+.current-info {
+  position: absolute;
+  inset: 0 auto 0 2.5%;
+  width: 30%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.current-info img { width: 100%; height: auto; }
+.current-btn {
+  padding: 5px 16px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--lemon);
+  color: var(--ink);
+  font-family: var(--font-head);
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.current:hover .current-btn { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.current-text { margin: 12px 0 0; }
+@media (max-width: 720px) {
+  .current { aspect-ratio: 2 / 1; }
+  .current-info { width: 44%; gap: 8px; }
+  .current-btn { padding: 3px 11px; font-size: 0.85rem; }
+}
+@media (prefers-reduced-motion: reduce) { .current-art, .current-btn { transition: none; } }
+
 /* ---------- project cards ---------- */
 .grid {
   display: grid;
